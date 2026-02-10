@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+    <head>
+        <title>Admin – Connector Registration</title>
+    </head>
+    <body>
+        <h2>Admin: Connector Registration</h2>
+
+        {{if .Message}}
+        <p style="color: green">{{.Message}}</p>
+        {{end}}
+
+        <h3>Admin Session Tokens (Displayed Once)</h3>
+        {{if .AdminTokens}}
+        <p><strong>Access Token:</strong> {{.AdminTokens.AccessToken}}</p>
+        <p><strong>Refresh Token:</strong> {{.AdminTokens.RefreshToken}}</p>
+        {{else}}
+        <p>Tokens already displayed for this session.</p>
+        {{end}}
+
+        <hr />
+
+        <h3>Register Connector</h3>
+        <form method="POST" action="/admin/connector/register">
+            <label>Connector Name</label><br />
+            <input type="text" name="name" required />
+            <br /><br />
+            <label>Comment</label><br />
+            <input type="text" name="comment" />
+            <br /><br />
+            <button type="submit">Register Connector</button>
+        </form>
+
+        {{if .LastConnector}}
+        <hr />
+        <h3>Connector Tokens (Displayed Once)</h3>
+        <p><strong>Connector ID:</strong> {{.LastConnector.ID}}</p>
+        <p><strong>Access Token:</strong> {{.LastConnector.Tokens.AccessToken}}</p>
+        <p><strong>Refresh Token:</strong> {{.LastConnector.Tokens.RefreshToken}}</p>
+
+        <h3>Connector Install Command</h3>
+        <p>Copy and run this on the connector host (edit server if needed):</p>
+        <pre>curl "{{.ControllerURL}}/connector/setup.sh" | sudo \
+MINI_ZTNA_CONNECTOR_ID="{{.LastConnector.ID}}" \
+MINI_ZTNA_ACCESS_TOKEN="{{.LastConnector.Tokens.AccessToken}}" \
+MINI_ZTNA_REFRESH_TOKEN="{{.LastConnector.Tokens.RefreshToken}}" \
+MINI_ZTNA_CONTROLLER_URL="{{.ControllerURL}}" \
+bash</pre>
+        {{end}}
+
+        <hr />
+
+        <h3>Connectors</h3>
+        {{if .Connectors}}
+        <table border="1" cellpadding="6" cellspacing="0">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Comment</th>
+                <th>Status</th>
+                <th>Last Seen</th>
+            </tr>
+            {{range .Connectors}}
+            <tr>
+                <td>{{.ID}}</td>
+                <td>{{.Name}}</td>
+                <td>{{.Comment}}</td>
+                <td>{{.Status}}</td>
+                <td>{{if .LastSeen.IsZero}}never{{else}}{{.LastSeen}}{{end}}</td>
+            </tr>
+            {{end}}
+        </table>
+        {{else}}
+        <p>No connectors registered yet.</p>
+        {{end}}
+
+        <hr />
+
+        <h3>Add TCP Resource</h3>
+        <form method="POST" action="/admin/resource/add">
+            <label>Name</label><br />
+            <input type="text" name="name" required />
+            <br /><br />
+            <label>Host</label><br />
+            <input type="text" name="host" required />
+            <br /><br />
+            <label>Port</label><br />
+            <input type="number" name="port" required />
+            <br /><br />
+            <label>Allowed CIDR</label><br />
+            <input type="text" name="allowed_cidr" placeholder="0.0.0.0/0" />
+            <br /><br />
+            <button type="submit">Add Resource</button>
+        </form>
+
+        {{if .Resources}}
+        <h3>Resources</h3>
+        <ul>
+            {{range .Resources}}
+            <li>{{.Name}} - {{.Host}}:{{.Port}} ({{.AllowedCIDR}})</li>
+            {{end}}
+        </ul>
+        {{end}}
+
+        <hr />
+
+        <h3>Force Session Revocation</h3>
+        <form method="POST" action="/admin/revoke">
+            <label>User Sub (User ID)</label><br />
+            <input type="text" name="sub" required />
+            <br /><br />
+            <button type="submit">Revoke Access</button>
+        </form>
+
+        <p style="color: red">This will force the user to login again.</p>
+    </body>
+</html>
