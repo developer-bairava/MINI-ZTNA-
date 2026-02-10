@@ -95,3 +95,4 @@ Connectors can fetch them from:
 - `GET /connector/resources` – List TCP resources
 - `GET /connector/setup.sh` – Installer script
 - `GET /connector/cli/download` – Connector CLI binary (requires `/tmp/connector-cli`)
+# MINI-ZTNA-
