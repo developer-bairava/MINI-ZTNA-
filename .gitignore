@@ -1,0 +1,5 @@
+*.env
+*.mod
+oidc-login-go
+launch.json
+.vscode/
